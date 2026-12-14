@@ -30,6 +30,7 @@ pio run -e elecrow_crowpanel_esp32_s3_4_2_epaper
 pio run -e odroid_go
 pio run -e ttgo_vga32_v14
 pio run -e esp32_s3_devkitc1_n16r8
+pio run -e wk_esp32p4_55inch
 pio run -t upload
 pio device monitor -b 115200
 ```
@@ -138,3 +139,5 @@ components remain applicable and must be preserved in redistributions.
 
 The SolarOS ports and local adaptations of minimp3, stb_image, U8g2, and
 libwebp were integrated by nilseuropa.
+
+> AI生成

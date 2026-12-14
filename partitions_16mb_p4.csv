@@ -1,0 +1,14 @@
+# Name,   Type, SubType, Offset,  Size, Flags
+# 16 MB flash for ESP32-P4: the P4 bootloader is larger than 32 KB, so the
+# partition table lives at 0x10000. Data partitions start at 0x11000, the first
+# app slot is aligned to 0x20000, and the FAT partition is sized 0x1E0000 so the
+# layout ends exactly at the 16 MB boundary (0x1000000).
+# Offsets are explicit: the PlatformIO espressif32 builder derives the default
+# application offset from these values (it starts its own calculation at 0),
+# and an empty offset column would place ota_0 at 0x10000 instead of 0x20000.
+nvs,      data, nvs,     0x11000,  0x4000,
+otadata,  data, ota,     0x15000,  0x2000,
+phy_init, data, phy,     0x17000,  0x1000,
+ota_0,    app,  ota_0,   0x20000,  0x700000,
+ota_1,    app,  ota_1,   0x720000, 0x700000,
+flash,    data, fat,     0xE20000, 0x1E0000,

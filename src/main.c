@@ -49,7 +49,12 @@
 #include "solar_os_port_shell.h"
 #include "solar_os_power.h"
 #if SOLAR_OS_BOARD_HAS_POINTER
+#if SOLAR_OS_PACKAGE_DRIVER_FT6336
 #include "solar_os_ft6336.h"
+#endif
+#if SOLAR_OS_PACKAGE_DRIVER_GT9XXX_TOUCH
+#include "solar_os_gt9xxx.h"
+#endif
 #endif
 #if SOLAR_OS_PACKAGE_DRIVER_AXS15231B_TOUCH
 #include "solar_os_axs15231b_touch.h"
@@ -1310,6 +1315,9 @@ static void poll_local_input_sources(void)
     if (board_has(SOLAR_OS_BOARD_CAP_POINTER)) {
 #if SOLAR_OS_PACKAGE_DRIVER_FT6336
         solar_os_ft6336_poll();
+#endif
+#if SOLAR_OS_PACKAGE_DRIVER_GT9XXX_TOUCH
+        solar_os_gt9xxx_poll();
 #endif
 #if SOLAR_OS_PACKAGE_DRIVER_AXS15231B_TOUCH
         solar_os_axs15231b_touch_poll();

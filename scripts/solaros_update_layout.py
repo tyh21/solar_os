@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 
@@ -39,6 +39,13 @@ _LAYOUTS = {
     ),
 }
 
+# Alternative partition tables that keep the same layout semantics as one of the
+# canonical tables above. ESP32-P4 needs its partition table at 0x10000, so its
+# 16 MB table has a slightly smaller FAT partition but the same 7 MiB app slots.
+_PARTITION_ALIASES = {
+    "partitions_16mb_p4.csv": "partitions.csv",
+}
+
 
 def layouts_for_flash(flash_bytes: int) -> tuple[UpdateLayout, ...]:
     try:
@@ -52,11 +59,12 @@ def layouts_for_flash(flash_bytes: int) -> tuple[UpdateLayout, ...]:
 def select_layout(configured_partition: str,
                   requested: str | None = None) -> UpdateLayout:
     partition_name = Path(configured_partition).name
+    canonical_name = _PARTITION_ALIASES.get(partition_name, partition_name)
     matching_flash = next(
         (
             flash_bytes
             for flash_bytes, layouts in _LAYOUTS.items()
-            if any(layout.partition_file == partition_name for layout in layouts)
+            if any(layout.partition_file == canonical_name for layout in layouts)
         ),
         None,
     )
@@ -66,7 +74,7 @@ def select_layout(configured_partition: str,
         )
     layouts = layouts_for_flash(matching_flash)
     default = next(
-        layout.key for layout in layouts if layout.partition_file == partition_name
+        layout.key for layout in layouts if layout.partition_file == canonical_name
     )
     key = requested or default
     if key not in ("ota", "single"):
@@ -78,4 +86,5 @@ def select_layout(configured_partition: str,
         raise ValueError(
             f"SolarOS {key} layout is not available with {partition_name}"
         )
-    return result
+    # Keep the board's actual partition table instead of the canonical name.
+    return replace(result, partition_file=partition_name)

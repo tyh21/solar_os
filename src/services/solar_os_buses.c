@@ -4,6 +4,7 @@
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "esp_log.h"
 #include "routed_spi_bus.h"
 #include "solar_os_board.h"
 #include "solar_os_board_caps.h"
@@ -725,6 +726,15 @@ static esp_err_t start_i2c_locked(size_t bus_index)
         if (ret == ESP_OK) {
             buses_i2c_handles[bus_index] = i2c_bus_get_handle();
             buses_initialized_here[bus_index] = false;
+        } else if (ret == ESP_ERR_INVALID_STATE) {
+            /* i2c_bus_init_config() owns a single legacy board handle. A board
+             * with a second I2C port (for example a codec bus) gets
+             * INVALID_STATE for the second port; create a dedicated master bus
+             * for it instead of failing the device attach. */
+            ret = i2c_bus_start_config(&driver_config,
+                                       false,
+                                       &buses_i2c_handles[bus_index],
+                                       &buses_initialized_here[bus_index]);
         }
     } else {
         ret = i2c_bus_start_config(&driver_config,
@@ -1204,8 +1214,16 @@ esp_err_t solar_os_bus_acquire(const char *name,
         return ESP_ERR_NOT_FOUND;
     }
     if (!buses[bus_index].attached) {
-        xSemaphoreGive(buses_mutex);
-        return ESP_ERR_INVALID_STATE;
+        /* Board buses are normally attached during init, but a late or
+         * ordering-sensitive device (for example a codec on a secondary I2C
+         * bus) can be attached before that step. Attach the declared bus on
+         * first use instead of failing with ESP_ERR_INVALID_STATE. */
+        ret = attach_bus_locked((size_t)bus_index, false);
+        if (ret != ESP_OK) {
+            ESP_LOGW("i2c_bus", "attach %s failed: %s", name, esp_err_to_name(ret));
+            xSemaphoreGive(buses_mutex);
+            return ret;
+        }
     }
 
     solar_os_bus_lease_t *free_lease = NULL;

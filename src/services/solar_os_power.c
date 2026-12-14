@@ -2,13 +2,19 @@
 
 #include <string.h>
 
-#include "esp_bt.h"
 #include "esp_timer.h"
 #include "esp_pm.h"
 #include "nvs.h"
 #include "solar_os_board.h"
 #include "solar_os_board_caps.h"
 #include "solar_os_log.h"
+
+/* esp_bt.h belongs to the Bluedroid stack, which only exists on chips with a
+ * Bluetooth controller (ESP32 / ESP32-S3). The ESP32-P4 has BLE only, so the
+ * modem-sleep API below must not pull the header in there. */
+#if CONFIG_BT_ENABLED && CONFIG_BT_CTRL_MODEM_SLEEP
+#include "esp_bt.h"
+#endif
 
 #define POWER_NVS_NAMESPACE "power"
 #define POWER_NVS_PROFILE_KEY "profile"

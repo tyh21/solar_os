@@ -51,7 +51,10 @@ void u8g2_ClearBuffer(u8g2_t *u8g2)
 static void u8g2_send_tile_row(u8g2_t *u8g2, uint8_t src_tile_row, uint8_t dest_tile_row)
 {
   uint8_t *ptr;
-  uint16_t offset;
+  /* SolarOS: size_t instead of uint16_t. A full-screen buffer for a 720x1280
+   * panel is 115200 bytes; the 16-bit offset overflowed from row 46 onward and
+   * wrapped the lower part of the frame back to the top of the buffer. */
+  size_t offset;
   uint8_t w;
   
   w = u8g2_GetU8x8(u8g2)->display_info->tile_width;

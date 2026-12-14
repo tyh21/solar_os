@@ -190,7 +190,7 @@ required = true
 [drivers.sdmmc]
 summary = "SDMMC card"
 package = "expansion_sdmmc"
-targets = ["esp32", "esp32s3"]
+targets = ["esp32", "esp32s3", "esp32p4"]
 capabilities = ["expansion_gpio"]
 board_capabilities = ["sd"]
 board_driver = "storage_expansion"
@@ -224,6 +224,18 @@ hint = "gpio"
 key = "d3"
 kind = "gpio"
 hint = "gpio"
+[[drivers.sdmmc.bindings]]
+key = "power"
+kind = "gpio"
+hint = "gpio"
+[[drivers.sdmmc.bindings]]
+key = "power_active"
+kind = "parameter"
+hint = "0|1"
+[[drivers.sdmmc.bindings]]
+key = "ldo"
+kind = "parameter"
+hint = "0-7"
 
 [drivers.ssd1306]
 summary = "128x64 I2C OLED"
@@ -809,7 +821,7 @@ required = true
 [drivers.es8311-es7210]
 summary = "ES8311 output + ES7210 input"
 package = "driver_audio_es8311_codecs"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 capabilities = ["i2c", "expansion_i2s"]
 board_capabilities = ["audio", "audio_input"]
 board_driver = "audio_es8311_es7210"
@@ -863,7 +875,7 @@ required = false
 [drivers.es8311-duplex]
 summary = "ES8311 duplex audio"
 package = "driver_audio_es8311_codecs"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 capabilities = ["i2c", "expansion_i2s"]
 board_capabilities = ["audio", "audio_input"]
 board_driver = "audio_es8311_duplex"
@@ -1149,3 +1161,67 @@ kind = "i2c_address"
 hint = "0x55"
 required = true
 allowed = [0x55]
+
+[drivers.st7703_dsi]
+summary = "5.5\" 720x1280 MIPI-DSI colour TFT"
+package = "driver_display_st7703_dsi"
+targets = ["esp32p4"]
+capabilities = ["gfx", "expansion_gpio"]
+board_capabilities = ["display", "gfx", "display_brightness"]
+board_driver = "display_st7703_dsi"
+early = true
+default_name = "display0"
+[[drivers.st7703_dsi.bindings]]
+key = "reset"
+kind = "gpio"
+hint = "gpio"
+required = true
+[[drivers.st7703_dsi.bindings]]
+key = "backlight"
+kind = "gpio"
+hint = "gpio"
+required = true
+[[drivers.st7703_dsi.bindings]]
+key = "power"
+kind = "gpio"
+hint = "gpio"
+required = true
+[[drivers.st7703_dsi.bindings]]
+key = "rotation"
+kind = "parameter"
+hint = "0..3"
+required = true
+
+[drivers.gt9xxx]
+summary = "GT9xxx capacitive touch"
+package = "driver_gt9xxx_touch"
+targets = ["esp32p4"]
+capabilities = ["expansion_i2c", "expansion_gpio", "gfx"]
+board_capabilities = ["pointer"]
+board_driver = "pointer_gt9xxx"
+default_name = "touch0"
+[[drivers.gt9xxx.bindings]]
+key = "i2c"
+kind = "i2c_bus"
+hint = "bus"
+required = true
+[[drivers.gt9xxx.bindings]]
+key = "addr"
+kind = "i2c_address"
+hint = "0x14"
+required = true
+allowed = [0x14]
+[[drivers.gt9xxx.bindings]]
+key = "irq"
+kind = "gpio"
+hint = "gpio"
+required = true
+[[drivers.gt9xxx.bindings]]
+key = "reset"
+kind = "gpio"
+hint = "gpio"
+[[drivers.gt9xxx.bindings]]
+key = "rotation"
+kind = "parameter"
+hint = "0..3"
+required = true

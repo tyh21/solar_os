@@ -3,7 +3,10 @@
 #include <string.h>
 
 #include "audio_codec_board.h"
+#include "esp_log.h"
 #include "solar_os_buses.h"
+
+static const char *TAG = "audio_exp";
 
 typedef struct {
     const char *i2c_bus;
@@ -72,6 +75,8 @@ static esp_err_t attach_codec(const char *name,
     int i2c_port = -1;
     ret = solar_os_bus_i2c_get_handle(parsed.i2c_bus, &i2c_handle, &i2c_port);
     if (ret != ESP_OK) {
+        ESP_LOGW(TAG, "audio i2c bus %s unavailable: %s", parsed.i2c_bus,
+                 esp_err_to_name(ret));
         return ret;
     }
     const audio_codec_board_config_t config = {
@@ -87,7 +92,12 @@ static esp_err_t attach_codec(const char *name,
         .pa_pin = parsed.pa_pin,
         .in_addr = parsed.in_addr,
     };
-    return audio_codec_board_attach(name, &config);
+    const esp_err_t attach_ret = audio_codec_board_attach(name, &config);
+    if (attach_ret != ESP_OK) {
+        ESP_LOGW(TAG, "audio codec attach %s failed: %s", name,
+                 esp_err_to_name(attach_ret));
+    }
+    return attach_ret;
 }
 
 static esp_err_t attach_es8311_es7210(

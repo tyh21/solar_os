@@ -7,6 +7,11 @@ static const solar_os_expansion_binding_spec_t binding_specs[] = {
     {.key = "d1", .value_hint = "gpio", .kind = SOLAR_OS_EXPANSION_BINDING_GPIO, .role = "d1"},
     {.key = "d2", .value_hint = "gpio", .kind = SOLAR_OS_EXPANSION_BINDING_GPIO, .role = "d2"},
     {.key = "d3", .value_hint = "gpio", .kind = SOLAR_OS_EXPANSION_BINDING_GPIO, .role = "d3"},
+    {.key = "power", .value_hint = "gpio", .kind = SOLAR_OS_EXPANSION_BINDING_GPIO, .role = "power"},
+    {.key = "power_active", .value_hint = "0|1", .kind = SOLAR_OS_EXPANSION_BINDING_PARAMETER,
+     .role = "power_active", .has_value_range = true, .min_value = 0, .max_value = 1},
+    {.key = "ldo", .value_hint = "0-7", .kind = SOLAR_OS_EXPANSION_BINDING_PARAMETER,
+     .role = "ldo", .has_value_range = true, .min_value = 0, .max_value = 7},
 };
 
 const solar_os_expansion_driver_t solar_os_sdmmc_expansion_driver = {

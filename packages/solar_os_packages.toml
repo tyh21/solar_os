@@ -1369,7 +1369,7 @@ capabilities = ["expansion_spi"]
 
 [packages.expansion_sdmmc]
 label = "expansion.sdmmc"
-targets = ["esp32", "esp32s3"]
+targets = ["esp32", "esp32s3", "esp32p4"]
 expansion_drivers = ["solar_os_sdmmc_expansion_driver"]
 depends = ["service_expansion"]
 sources = [
@@ -1436,7 +1436,7 @@ capabilities = ["expansion_i2s"]
 
 [packages.driver_audio_es8311_codecs]
 label = "driver.audio-es8311"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 expansion_drivers = [
   "solar_os_es8311_es7210_expansion_driver",
   "solar_os_es8311_duplex_expansion_driver",
@@ -1595,7 +1595,7 @@ capabilities = ["i2c", "gpio"]
 
 [packages.driver_pcf85063]
 label = "driver.pcf85063"
-targets = ["esp32", "esp32s3"]
+targets = ["esp32", "esp32s3", "esp32p4"]
 expansion_drivers = ["solar_os_pcf85063_expansion_driver"]
 depends = ["service_expansion", "service_i2c", "service_rtc"]
 sources = [
@@ -2140,3 +2140,38 @@ sources = [
 ]
 capabilities = ["psram"]
 any_capabilities = ["expansion_spi", "expansion_gpio", "expansion_uart"]
+
+[packages.driver_display_st7703_dsi]
+label = "driver.display-st7703-dsi"
+targets = ["esp32p4"]
+expansion_drivers = ["solar_os_st7703_expansion_driver"]
+depends = ["service_expansion"]
+sources = [
+  "board/solar_os_board_display_expansion.c",
+  "drivers/st7703_dsi.c",
+  "services/solar_os_st7703_display.c",
+]
+requires = ["esp_driver_gpio", "esp_lcd", "esp_hw_support", "u8g2"]
+capabilities = ["gfx", "expansion_gpio"]
+
+[packages.driver_gt9xxx_touch]
+label = "driver.gt9xxx-touch"
+targets = ["esp32p4"]
+expansion_drivers = ["solar_os_gt9xxx_expansion_driver"]
+depends = ["service_expansion"]
+sources = [
+  "drivers/gt9xxx.c",
+  "services/solar_os_gt9xxx.c",
+]
+requires = ["esp_driver_gpio", "esp_driver_i2c"]
+capabilities = ["i2c", "gpio"]
+
+[groups.st7703_dsi]
+label = "ST7703 MIPI-DSI display"
+category = "Expansion hardware"
+members = ["driver_display_st7703_dsi"]
+
+[groups.gt9xxx_touch]
+label = "GT9xxx capacitive touch"
+category = "Expansion hardware"
+members = ["driver_gt9xxx_touch"]

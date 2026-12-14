@@ -193,6 +193,7 @@ The current tree includes these board targets:
 | `t_lora_pager` | `t_lora_pager` | LilyGO T-LoRa-Pager (SX1262) | ESP32-S3-WROOM-1-N16R8 target with a 480x222 ST7796 display, a TCA8418 4x10 matrix keyboard, an SX1262 LoRa radio, PCF85063 RTC, microSD over SDSPI, ES8311 audio, a BQ27220 battery gauge, a rotary encoder, an XL9555 I2C GPIO expander that power-sequences the keyboard/radio/SD rails, native USB CDC, Wi-Fi, BLE, and expansion I2C/SPI/UART/GPIO/ADC/PWM. GNSS, NFC, IMU, haptic, and BQ25896 charger controls are not available. |
 | `handheld_esp32_s3` | `handheld_esp32_s3` | LCSC Handheld ESP32-S3 (ESP32-S3-WROOM-1-N16R8) | Handheld target with a 320x240 ST7789 display (LCD CS on a PCA9557 I/O expander at I2C 0x19, SPI3 at 80 MHz, inverted-color panel), FT5x06 capacitive touch at 0x38 with no dedicated reset/irq lines, ES8311 speaker and ES7210 microphone over I2S0 (PA enable on the PCA9557), one-bit SDMMC, GPIO0 BOOT/KEY button, native USB CDC, Wi-Fi, BLE, and expansion I2C/SPI/UART/GPIO/ADC/PWM/I2S. Camera and IMU are not available. |
 | `waveshare_esp32_s3_touch_lcd_3_5b` | `waveshare_esp32_s3_touch_lcd_3_5b` | Waveshare ESP32-S3-Touch-LCD-3.5B | ESP32-S3-WROOM-1-N16R8 target with a 320x480 AXS15231B QSPI display (40 MHz quad SPI on SPI2, panel reset on a TCA9554 expander at I2C 0x20, AXP2101 PMIC at 0x34), AXS15231B capacitive touch at I2C 0x3B, ES8311 audio over I2S0, one-bit SDMMC, PCF85063 RTC, GPIO0 BOOT/KEY button, native USB CDC, TX-only UART console (GPIO44 is wired to audio MCLK), Wi-Fi, BLE, and expansion I2C/GPIO/ADC/PWM/I2S. Camera and IMU are not available. |
+| `wk_esp32p4_55inch` | `wk_esp32p4_55inch` | Waiken Smart ESP32-P4 5.5inch MIPI | Waiken Smart (慧勤智远) ESP32-P4 board with a 5.5" 720x1280 ST7703 MIPI-DSI colour display (2 data lanes at 700 Mbps, 55 MHz pixel clock, MIPI DPHY on LDO channel 3 at 2.5 V, panel reset on GPIO31, backlight on GPIO21, panel power on GPIO30), GT9xxx capacitive touch on I2C0 (SDA GPIO4, SCL GPIO3) at address 0x14 with IRQ on GPIO5 and reset on GPIO7, ES8311 speaker output plus ES7210 microphone input over I2S0 (speaker amplifier enable on GPIO20, codec I2C1 on GPIO29/28), four-bit SDMMC on GPIO39-44 with card-detect GPIO45 and active-low rail enable GPIO46 (the socket rail and IO pull-ups are fed from on-chip LDO channel 4), GPIO35 BOOT/KEY button, LED0 on GPIO53, P4 internal RTC backed by the on-board VBAT cell, native USB CDC, and expansion I2C/GPIO/ADC/PWM/I2S. 32 MB PSRAM, 16 MB flash. The on-board ESP32-C6 Wi-Fi co-processor is not supported by the current firmware, so Wi-Fi and BLE are not available. |
 
 ## Generated Build Interface
 
@@ -1041,6 +1042,10 @@ through board-pin `#ifdef` branches. Boards with a switched card supply can
 additionally define
 `SOLAR_OS_BOARD_PIN_SD_POWER` and `SOLAR_OS_BOARD_SD_POWER_ACTIVE_LEVEL`; the
 shared storage adapter enables that rail before probing or mounting the card.
+When the card rail is fed from an on-chip LDO that is normally enabled by a
+hosted coprocessor, declare `ldo = <channel>` in the `sdmmc` bindings instead;
+the service acquires that channel at 3.3 V before mounting and releases it on
+detach.
 
 RTC, sensor, battery, and audio devices follow the same rule. See the Waveshare
 manifest for PCF85063, SHTC3, battery ADC, and ES8311/ES7210 examples. See the
